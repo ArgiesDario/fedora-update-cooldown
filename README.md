@@ -153,6 +153,18 @@ The record of pending updates is a plain-text table in `~/.local/state/fedora-up
 > [!CAUTION]
 > Security fixes wait too. For a serious, widely reported vulnerability, update the affected package right away from your software center.
 
+## Update the script
+
+Download the latest release again into the same folder; it replaces the old file. If you set up the timer, copy the new version there too:
+
+```bash
+curl -LO https://github.com/ArgiesDario/fedora-update-cooldown/releases/latest/download/fedora-update-cooldown.sh
+chmod +x fedora-update-cooldown.sh
+install -m 755 fedora-update-cooldown.sh ~/.local/bin/
+```
+
+The record of pending updates is kept, so nothing loses its waiting time.
+
 ## Uninstall
 
 ```bash
