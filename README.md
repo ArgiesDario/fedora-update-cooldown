@@ -30,15 +30,16 @@ Update these 3 item(s)? [Y/n]
 
 ## Why
 
-Every so often a fresh Fedora update needs a follow-up fix a few days later. Waiting a week avoids most of those, like the "minimum release age" setting in pnpm. If a newer version appears while one is waiting, its clock starts over. The script can't tell a good update from a bad one; it only waits.
+Every so often a fresh Fedora update needs a follow-up fix a few days later. Waiting a week avoids most of those, like the "minimum release age" setting in pnpm. If a newer version appears while one is waiting, its clock starts over. The script can't tell a good update from a bad one. It only waits.
 
 ## Install
 
 Needs Fedora 41 or newer with GNOME or KDE Plasma. Not for atomic editions (Silverblue, Kinoite, Bazzite) or servers without PackageKit.
 
 > [!IMPORTANT]
-> First turn off automatic updates, or your software center installs updates without waiting.
-> GNOME: *Software → Preferences → Automatic Updates*, off. KDE: *System Settings → Software Update → Update software*, *Manually*.
+> First turn off automatic updates, or your software center installs updates without waiting.\
+> GNOME: *Software → Preferences → Automatic Updates*, off.\
+> KDE: *System Settings → Software Update → Update software*, *Manually*.
 
 1. Download the script:
 
@@ -48,7 +49,7 @@ Needs Fedora 41 or newer with GNOME or KDE Plasma. Not for atomic editions (Silv
    chmod +x ~/.local/bin/fedora-update-cooldown.sh
    ```
 
-2. Turn on the timer. An update's 7 days start when the script first sees it, so the timer checks after login and once a day. It only records; it never installs anything or asks for a password.
+2. Turn on the timer. An update's 7 days start when the script first sees it, so the timer checks after login and once a day. It only records. It never installs anything or asks for a password.
 
    ```bash
    mkdir -p ~/.config/systemd/user
@@ -88,7 +89,7 @@ fedora-update-cooldown.sh
 It shows what's waiting and what's ready, previews the system changes and asks `Y/n`. After `Y`:
 
 - Flatpaks are updated right away.
-- System packages are installed at your next restart. Choose **Restart & Install Updates** (GNOME) or **Install Updates and Restart / Shut Down** (KDE). If you restart without it, they're offered again next time.
+- System packages are installed the next time you restart or shut down. Your desktop's power menu offers an option to install updates, so pick that one. If you skip it, they're offered again next time.
 
 | Option | What it does |
 |---|---|
@@ -101,7 +102,7 @@ It shows what's waiting and what's ready, previews the system changes and asks `
 - Only the exact version that waited is installed. If a newer one appeared meanwhile, that item waits again.
 - It asks for your password only after `Y`, to install system packages and system-wide Flatpaks.
 - It never starts a release upgrade (e.g. Fedora 44 to 45). If your software center already downloaded one, system updates are held until you install or cancel it.
-- The record of pending updates is in `~/.local/state/fedora-update-cooldown/`; delete it to start over. Nothing is sent anywhere.
+- The record of pending updates is in `~/.local/state/fedora-update-cooldown/`. Delete it to start over. Nothing is sent anywhere.
 
 ## Trade-offs
 
@@ -109,7 +110,7 @@ It shows what's waiting and what's ready, previews the system changes and asks `
 > Security fixes wait too. For a serious vulnerability, update that package right away from your software center.
 
 - **Untested mixes.** You may run versions nobody tested together. If something acts strange, install all updates from your software center.
-- **Dependencies don't wait.** A ready update can pull in a brand-new library. The script flags ones that are still waiting; check the preview before `Y`.
+- **Dependencies don't wait.** A ready update can pull in a brand-new library. The script flags ones that are still waiting, so check the preview before `Y`.
 - **Busy apps can wait a long time**, since every new version restarts the clock. Update them by hand when you like.
 - **Renamed packages aren't tracked.** A full update before each release upgrade catches them.
 

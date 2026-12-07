@@ -8,15 +8,15 @@ Each test runs `fedora-update-cooldown.sh` in a temporary folder (`COOLDOWN_TEST
 
 | Test | What it does | What it covers |
 |---|---|---|
-| `clock` | Adds an update, moves its date back 8 days, then offers a newer version | New updates wait 7 days; a newer version restarts the clock; waiting updates are counted, and listed one by one only with `-v` |
-| `installs_exactly_what_waited` | Answers Y with a system package and a Flatpak ready | PackageKit refreshes its metadata and gets the exact version; an old prepared list is cleared first; Flatpak gets the exact build without its runtime or extensions, through sudo for system installs (the fake, like the real one, refuses otherwise) |
+| `clock` | Adds an update, moves its date back 8 days, then offers a newer version | New updates wait 7 days. A newer version restarts the clock. Waiting updates are counted, and listed one by one only with `-v` |
+| `installs_exactly_what_waited` | Answers Y with a system package and a Flatpak ready | PackageKit refreshes its metadata and gets the exact version. An old prepared list is cleared first. Flatpak gets the exact build without its runtime or extensions, through sudo for system installs (the fake, like the real one, refuses otherwise) |
 | `waiting_dependency_is_flagged` | A ready update pulls in an update that is still waiting | The waiting dependency is pointed out below the preview |
 | `refuses_different_prepared_version` | PackageKit prepares a newer version than requested | The update is cancelled, the prepared list deleted, nothing scheduled |
 | `needs_a_clear_yes` | Runs without a terminal, then answers `n` | Nothing is installed without an explicit yes |
 | `offline_changes_nothing` | dnf fails | The script exits with an error and the state file stays unchanged |
-| `missing_repo_keeps_dates` | An update disappears for one run, then for 20 days | A briefly unreachable repository doesn't reset dates; long-gone updates are dropped; state from the old name (`delayed-update`) is moved over |
+| `missing_repo_keeps_dates` | An update disappears for one run, then for 20 days | A briefly unreachable repository doesn't reset dates. Long-gone updates are dropped. State from the old name (`delayed-update`) is moved over |
 | `unreadable_flatpak_remote` | One Flatpak remote can't be read | The run continues and everything else is recorded |
-| `system_updates_held_flatpaks_still_update` | System updates are already scheduled; then a Fedora release upgrade is downloaded but not installed | System updates are held with a message (so the script can't set off a release upgrade); Flatpaks are still updated |
+| `system_updates_held_flatpaks_still_update` | System updates are already scheduled, then a Fedora release upgrade is downloaded but not installed | System updates are held with a message (so the script can't set off a release upgrade). Flatpaks are still updated |
 
 The runner also checks the script's syntax, and runs `shellcheck` if it is installed.
 
