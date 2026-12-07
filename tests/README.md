@@ -10,7 +10,6 @@ Each test runs `fedora-update-cooldown.sh` in a temporary folder (`COOLDOWN_TEST
 |---|---|---|
 | `clock` | Adds an update, moves its date back 8 days, then offers a newer version | New updates wait 7 days; a newer version restarts the clock; waiting updates are counted, and listed one by one only with `-v` |
 | `installs_exactly_what_waited` | Answers Y with a system package and a Flatpak ready | PackageKit refreshes its metadata and gets the exact version; an old prepared list is cleared first; Flatpak gets the exact build without its runtime or extensions, through sudo for system installs (the fake, like the real one, refuses otherwise) |
-| `restart_result_is_summarized` | Runs after a restart that installed the scheduled updates, then after one that didn't | The result is shown once, with a count instead of the full package list; a restart without installing says so instead of showing an older result |
 | `waiting_dependency_is_flagged` | A ready update pulls in an update that is still waiting | The waiting dependency is pointed out below the preview |
 | `refuses_different_prepared_version` | PackageKit prepares a newer version than requested | The update is cancelled, the prepared list deleted, nothing scheduled |
 | `needs_a_clear_yes` | Runs without a terminal, then answers `n` | Nothing is installed without an explicit yes |

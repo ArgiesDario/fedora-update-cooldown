@@ -111,24 +111,6 @@ test_installs_exactly_what_waited() {
   expect "system Flatpak is updated as root" out_lacks "without root permissions"
 }
 
-test_restart_result_is_summarized() {
-  local mark="$XDG_STATE_HOME/fedora-update-cooldown/offline-scheduled"
-  local results="$COOLDOWN_TEST_ROOT/var/lib/PackageKit/offline-update-competed"
-  mkdir -p "$(dirname "$mark")"
-
-  echo "boot-before-restart" > "$mark"; touch -d '1 hour ago' "$mark"; touch "$results"
-  run
-  expect "the result is shown" out_has "completed successfully"
-  expect "updated packages are counted" out_has "2 package(s) updated"
-  expect "updated packages are not listed" out_lacks "Updated:"
-  expect "the result is shown only once" test ! -e "$mark"
-
-  echo "boot-before-restart" > "$mark"; touch -d '1 hour ago' "$results"
-  run
-  expect "restart without installing: says so" out_has "were not installed"
-  expect "restart without installing: no old result shown" out_lacks "completed successfully"
-}
-
 test_waiting_dependency_is_flagged() {
   rpm_updates "foo.x86_64 1.0-1.fc44 updates" "bar.x86_64 2.0-1.fc44 updates"
   run -s

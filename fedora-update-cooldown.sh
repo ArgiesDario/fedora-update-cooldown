@@ -27,7 +27,7 @@ DELAY_DAYS="${DELAY_DAYS:-7}"
 # Days an update that disappeared from the list keeps its date, in case it comes back.
 GRACE_DAYS=14
 
-# Folder holding the state file, the lock and the "scheduled" mark.
+# Folder holding the state file and the lock.
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/fedora-update-cooldown"
 
 # Record of pending updates and when each was first seen.
@@ -45,9 +45,6 @@ STATE_FILE="$STATE_DIR/seen.tsv"
 # Column names written as the first line of the state file.
 STATE_HEADER=$'source\tkey\tversion_id\ttarget\tlabel\tversion_label\tfirst_seen\tlast_seen'
 
-# Holds the boot ID of the boot that scheduled system updates, to report the result after the restart.
-OFFLINE_MARK="$STATE_DIR/offline-scheduled"
-
 # Empty normally. The tests point it at a temporary folder, so the system paths below aren't touched.
 TEST_ROOT="${COOLDOWN_TEST_ROOT:-}"
 
@@ -59,9 +56,6 @@ PK_PREPARED="$TEST_ROOT/var/lib/PackageKit/prepared-update"
 
 # Exists when a Fedora release upgrade was downloaded (by GNOME Software or Discover) and not installed yet.
 PK_PREPARED_UPGRADE="$TEST_ROOT/var/lib/PackageKit/prepared-upgrade"
-
-# PackageKit's result of the last restart-time update (the misspelling is PackageKit's own).
-PK_RESULTS="$TEST_ROOT/var/lib/PackageKit/offline-update-competed"
 
 # Set to 1 by -s: only record pending updates, don't offer anything.
 SCAN_ONLY=0
@@ -187,11 +181,6 @@ pk_cancel() {
 # from the desktop's restart / shut down menu.
 pk_clear_prepared() { sudo rm -f "$PK_PREPARED"; }
 
-pk_status() {
-  if [[ $PK == pkgcli ]]; then pkgcli offline-update status
-  else                         pkcon offline-status; fi
-}
-
 # Safety net: fails if PackageKit's list of downloaded updates can't be read,
 # or holds a different version of a package we asked for.
 # Requested packages missing from the list only get a warning: they are offered again next run.
@@ -221,8 +210,6 @@ pk_prepared_matches() {
 # ===========================================================================
 # Helpers
 # ===========================================================================
-
-boot_id() { cat /proc/sys/kernel/random/boot_id 2>/dev/null || echo unknown; }
 
 offline_scheduled() { [[ -e "$SYSTEM_UPDATE_LINK" ]]; }
 
@@ -305,38 +292,6 @@ fi
 now=$(date +%s)
 threshold=$(( DELAY_DAYS * 86400 ))
 grace=$(( GRACE_DAYS * 86400 ))
-
-# --- Scheduled in this boot but no longer pending: it was cancelled, forget it --
-if [[ -f "$OFFLINE_MARK" && "$(cat "$OFFLINE_MARK")" == "$(boot_id)" ]] && ! offline_scheduled; then
-  rm -f "$OFFLINE_MARK"
-fi
-
-# --- First interactive run after the scheduled restart: show its result ------
-# Shown once. The list of updated packages is replaced by a count (it was shown before the restart),
-# unless -v is given. A result older than the mark belongs to an earlier update: this one wasn't installed.
-if (( ! SCAN_ONLY )) && [[ -f "$OFFLINE_MARK" && "$(cat "$OFFLINE_MARK")" != "$(boot_id)" ]] && ! offline_scheduled; then
-  installed=0; [[ "$PK_RESULTS" -nt "$OFFLINE_MARK" ]] && installed=1
-  rm -f "$OFFLINE_MARK"
-  if (( ! installed )); then
-    echo "${Y}The updates scheduled before the last restart were not installed${R} (restarted without the install option?)."
-    echo "They are offered again below."
-    echo
-  elif [[ -n $PK ]]; then
-    echo "${D}Result of the last restart-time update:${R}"
-    result=$(pk_status 2>&1)
-    if (( VERBOSE )); then
-      echo "$result"
-    else
-      grep -v -e 'Updated:' -e 'not triggered' -e 'No offline update is prepared' -e '^[[:space:]]*$' <<< "$result"
-      updated=$(grep -c 'Updated:' <<< "$result")
-      if (( updated )); then
-        if [[ $PK == pkgcli ]]; then cmd="pkgcli offline-update status"; else cmd="pkcon offline-status"; fi
-        echo "  $updated package(s) updated. ${D}To list them: $cmd${R}"
-      fi
-    fi
-    echo
-  fi
-fi
 
 # --- Collect ----------------------------------------------------------------
 echo "Checking for pending updates..."
@@ -568,7 +523,6 @@ if (( ${#rpm_ids[@]} )); then
       status=1
     elif pk_trigger; then
       trap - INT TERM
-      boot_id > "$OFFLINE_MARK"
       echo
       echo "${G}Scheduled.${R} When you're done, restart or shut down from your desktop's menu and choose the option to install updates."
       echo "${D}If you restart without that option, the updates may not be installed; this script will then offer them again.${R}"

@@ -65,7 +65,7 @@ Not supported: atomic editions (Silverblue, Kinoite, Bazzite), minimal or server
 
 > [!IMPORTANT]
 > Turn off automatic updates in your software center, or it will install updates without waiting.
-> GNOME: *Software → Preferences → Automatic Updates*. KDE: *System Settings → Software Update*, set updates to manual.
+> GNOME: *Software → Preferences → Automatic Updates*, turned off. KDE: *System Settings → Software Update → Update software*, set to *Manually*.
 
 Download the script from the [latest release](https://github.com/ArgiesDario/fedora-update-cooldown/releases/latest) and run it:
 
@@ -85,7 +85,7 @@ chmod +x fedora-update-cooldown.sh
 
 To change the delay permanently, add `export DELAY_DAYS=10` to your `~/.bashrc`.
 
-After answering `Y`, restart or shut down from your desktop's menu and choose **Restart & Install Updates** (GNOME) or **Install Updates and Restart / Shut Down** (KDE). If you restart without that option, the updates may not be installed; the script then simply offers them again. The next run shows whether the install succeeded.
+After answering `Y`, restart or shut down from your desktop's menu and choose **Restart & Install Updates** (GNOME) or **Install Updates and Restart / Shut Down** (KDE). If you restart without that option, the updates may not be installed; the script then simply offers them again.
 
 ## Record updates automatically (recommended)
 
