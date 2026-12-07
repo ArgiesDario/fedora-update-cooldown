@@ -89,10 +89,12 @@ After answering `Y`, restart or shut down from your desktop's menu and choose **
 
 ## Record updates automatically (recommended)
 
-The clock only starts when the script first *sees* an update. A small systemd user timer can run `fedora-update-cooldown.sh -s` shortly after login and once a day. That run only records; it never installs anything and never asks for a password.
+> [!IMPORTANT]
+> Set this up once, right after downloading the script. The 7-day clock only starts when the script first *sees* an update, so without the timer an update's week only begins the next time you run the script by hand.
 
-<details>
-<summary>Set up the timer</summary>
+A small systemd user timer runs `fedora-update-cooldown.sh -s` shortly after login and once a day. That run only records; it never installs anything and never asks for a password.
+
+### Set up the timer
 
 ```bash
 mkdir -p ~/.local/bin ~/.config/systemd/user
@@ -131,8 +133,6 @@ systemctl --user enable --now fedora-update-cooldown.timer
 | Turn it off | `systemctl --user disable --now fedora-update-cooldown.timer` |
 
 If you're offline when it runs, nothing changes and it tries again next time.
-
-</details>
 
 ## Permissions and data
 
