@@ -45,7 +45,7 @@ Needs Fedora 41 or newer with GNOME or KDE Plasma. Not for atomic editions (Silv
 
    ```bash
    mkdir -p ~/.local/bin
-   curl -Lo ~/.local/bin/fedora-update-cooldown.sh https://github.com/ArgiesDario/fedora-update-cooldown/releases/latest/download/fedora-update-cooldown.sh
+   curl -fLo ~/.local/bin/fedora-update-cooldown.sh https://github.com/ArgiesDario/fedora-update-cooldown/releases/latest/download/fedora-update-cooldown.sh
    chmod +x ~/.local/bin/fedora-update-cooldown.sh
    ```
 
@@ -89,7 +89,7 @@ fedora-update-cooldown.sh
 It shows what's waiting and what's ready, previews the system changes and asks `Y/n`. After `Y`:
 
 - Flatpaks are updated right away.
-- System packages are installed the next time you restart or shut down. Your desktop's power menu offers an option to install updates, so pick that one. If you skip it, they're offered again next time.
+- System packages are installed the next time you restart or shut down. Your desktop offers to install them then, so accept. If you don't, the script offers them again next time.
 
 | Option | What it does |
 |---|---|
@@ -110,7 +110,7 @@ It shows what's waiting and what's ready, previews the system changes and asks `
 > Security fixes wait too. For a serious vulnerability, update that package right away from your software center.
 
 - **Untested mixes.** You may run versions nobody tested together. If something acts strange, install all updates from your software center.
-- **Dependencies don't wait.** A ready update can pull in a brand-new library. The script flags ones that are still waiting, so check the preview before `Y`.
+- **Dependencies don't wait.** A ready update can pull in other packages right away. The script points out upgrades that are still waiting, but not new packages, so check the preview before `Y`.
 - **Busy apps can wait a long time**, since every new version restarts the clock. Update them by hand when you like.
 - **Renamed packages aren't tracked.** A full update before each release upgrade catches them.
 

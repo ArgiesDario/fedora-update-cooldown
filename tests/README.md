@@ -16,7 +16,7 @@ Each test runs `fedora-update-cooldown.sh` in a temporary folder (`COOLDOWN_TEST
 | `offline_changes_nothing` | dnf fails | The script exits with an error and the state file stays unchanged |
 | `missing_repo_keeps_dates` | An update disappears for one run, then for 20 days | A briefly unreachable repository doesn't reset dates. Long-gone updates are dropped. State from the old name (`delayed-update`) is moved over |
 | `unreadable_flatpak_remote` | One Flatpak remote can't be read | The run continues and everything else is recorded |
-| `system_updates_held_flatpaks_still_update` | System updates are already scheduled, then a Fedora release upgrade is downloaded but not installed | System updates are held with a message (so the script can't set off a release upgrade). Flatpaks are still updated |
+| `system_updates_held_flatpaks_still_update` | System updates are already scheduled, then a Fedora release upgrade is downloaded but not installed | System updates are held with a message. Flatpaks are still updated |
 
 The runner also checks the script's syntax, and runs `shellcheck` if it is installed.
 
