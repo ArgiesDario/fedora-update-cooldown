@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Fake PackageKit CLI. A download adds its package IDs to the existing prepared list ($PK_PREPARED)
+# instead of replacing it: the worst case the script has to handle.
+#   $SANDBOX/pk-newer   if present, the first package is prepared at a newer version than requested
+echo "pkgcli $*" >> "$SANDBOX/calls.log"
+
+args=()
+for a in "$@"; do [[ $a == -* ]] || args+=("$a"); done
+
+case "${args[0]:-}" in
+  update)
+    ids=("${args[@]:1}")
+    [[ -e "$SANDBOX/pk-newer" ]] && ids[0]=$(sed 's/;[^;]*;/;9.9-9.fc44;/' <<< "${ids[0]}")
+    old=$(sed -n 's/^prepared_ids=//p' "$PK_PREPARED" 2>/dev/null)
+    new=$(IFS=,; echo "${ids[*]}")
+    printf '[update]\nprepared_ids=%s\n' "${old:+$old,}$new" > "$PK_PREPARED"
+    ;;
+  offline-update)
+    case "${args[1]:-}" in
+      trigger) touch "$SYSTEM_UPDATE_LINK" ;;
+      cancel)  rm -f "$SYSTEM_UPDATE_LINK" ;;
+      status)  # format of a real pkgcli 1.4 result after a successful restart-time update
+        printf '%s\n' "⏾ Offline update is not triggered." "" "No offline update is prepared." \
+          "✔ Last offline update completed successfully" \
+          "  Updated: foo_1.0-1.fc44.x86_64" "  Updated: bar_2.0-1.fc44.x86_64" ;;
+    esac
+    ;;
+esac
+exit 0

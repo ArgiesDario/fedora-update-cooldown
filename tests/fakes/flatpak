@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Fake flatpak, driven by files in $SANDBOX:
+#   flatpak-<inst>-origins       remotes that have something installed, one per line
+#   flatpak-<inst>-<remote>.tsv  pending updates: app<TAB>arch<TAB>branch<TAB>short commit<TAB>version
+#   flatpak-fail-<remote>        if present, that remote can't be read
+# Like the real one, it refuses to update a system install to a specific commit unless run as root (fake sudo).
+# The full commit of a build is its short commit followed by "f"s.
+echo "flatpak $*" >> "$SANDBOX/calls.log"
+
+inst=system cmd="" args=()
+for a in "$@"; do
+  case $a in
+    --system) inst=system ;;
+    --user)   inst=user ;;
+    -*)       ;;
+    *)        if [[ -z $cmd ]]; then cmd=$a; else args+=("$a"); fi ;;
+  esac
+done
+
+case $cmd in
+  update)
+    if [[ $inst == system && " $* " == *" --commit="* && -z ${FAKE_ROOT:-} ]]; then
+      echo "Error: Can't update to a specific commit without root permissions" >&2
+      exit 1
+    fi
+    ;;
+  list)
+    cat "$SANDBOX/flatpak-$inst-origins" 2>/dev/null
+    ;;
+  remote-ls)
+    if [[ -e "$SANDBOX/flatpak-fail-${args[0]}" ]]; then
+      echo "error: Unable to load summary from remote ${args[0]}" >&2
+      exit 1
+    fi
+    cat "$SANDBOX/flatpak-$inst-${args[0]}.tsv" 2>/dev/null
+    ;;
+  remote-info)
+    if [[ " $* " == *" --show-runtime "* ]]; then
+      echo "org.test.Platform/x86_64/1"
+    else
+      short=$(awk -F'\t' -v ref="${args[1]}" '$1 "/" $2 "/" $3 == ref { print $4 }' "$SANDBOX/flatpak-$inst-${args[0]}.tsv")
+      [[ -n $short ]] && echo "${short}ffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    fi
+    ;;
+esac
+exit 0

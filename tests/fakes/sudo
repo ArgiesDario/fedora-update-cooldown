@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fake sudo: runs the command as the current user; FAKE_ROOT tells the other fakes it "has root".
+echo "sudo $*" >> "$SANDBOX/calls.log"
+FAKE_ROOT=1 exec "$@"

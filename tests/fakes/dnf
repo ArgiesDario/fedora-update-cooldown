@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Fake dnf, driven by files in $SANDBOX:
+#   dnf-updates   pending updates, one "name.arch evr repoid" per line
+#   dnf-fail      if present, repoquery fails (offline: Fedora's repos are never skipped)
+#   dnf-deps      if present, extra preview rows (real dnf5 table format) listed as dependencies
+echo "dnf $*" >> "$SANDBOX/calls.log"
+
+case "$1" in
+  repoquery)
+    if [[ -e "$SANDBOX/dnf-fail" ]]; then
+      echo "Failed to download metadata for repository \"updates\"" >&2
+      exit 1
+    fi
+    cat "$SANDBOX/dnf-updates" 2>/dev/null
+    ;;
+  upgrade)
+    echo "Upgrading:"
+    for a in "${@:2}"; do [[ $a == -* ]] || echo " $a"; done
+    if [[ -e "$SANDBOX/dnf-deps" ]]; then echo "Upgrading dependencies:"; cat "$SANDBOX/dnf-deps"; fi
+    echo "Operation aborted by the user."
+    exit 1
+    ;;
+esac
+exit 0
