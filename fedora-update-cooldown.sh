@@ -4,13 +4,13 @@
 # Covers dnf (system packages) and Flatpak (system + user installs).
 #
 # System packages are downloaded now and installed on the next restart or shut down
-# (choose your desktop's "install updates" option). Flatpaks are updated right away.
+# (accept your desktop's offer to install updates). Flatpaks are updated right away.
 #
 # Usage:
-#   ./fedora-update-cooldown.sh           check, list the ready updates, ask Y/n
-#   ./fedora-update-cooldown.sh -d 10     use a 10-day delay instead of 7 (or set DELAY_DAYS=10)
-#   ./fedora-update-cooldown.sh -s        only record what is pending, then exit
-#   ./fedora-update-cooldown.sh -v        also list each update that is still waiting (default: a count per source)
+#   fedora-update-cooldown.sh           check, list the ready updates, ask Y/n
+#   fedora-update-cooldown.sh -d 10     use a 10-day delay instead of 7 (or set DELAY_DAYS=10)
+#   fedora-update-cooldown.sh -s        only record what is pending, then exit
+#   fedora-update-cooldown.sh -v        also list each update that is still waiting (default: a count per source)
 #
 # State is kept in ~/.local/state/fedora-update-cooldown/
 
@@ -339,7 +339,7 @@ tmp=$(mktemp "$STATE_DIR/seen.XXXXXX")
 # --- System updates possible this run? ---------------------------------------
 rpm_blocked=""
 if offline_scheduled; then
-  rpm_blocked="System updates are already scheduled for the next restart. Restart with your desktop's \"install updates\" option first."
+  rpm_blocked="System updates are already scheduled. Restart or shut down and let your desktop install them first."
 elif upgrade_downloaded; then
   rpm_blocked="A Fedora release upgrade is downloaded but not installed. Install it or cancel it in your software center first."
 elif [[ -z $PK ]]; then
@@ -427,7 +427,7 @@ if (( ${#rpm_nevras[@]} )); then
   echo "${D}Full list of system changes (preview only, nothing is installed now):${R}"
   preview=$(dnf upgrade --assumeno "${rpm_nevras[@]}" 2>&1)
   if grep -q -i 'superuser privileges' <<< "$preview"; then
-    echo "(This dnf version needs admin rights for the preview; skipped.)"
+    echo "(This dnf version needs admin rights for the preview, so it was skipped.)"
   else
     grep -v '^Operation aborted' <<< "$preview"
     echo
@@ -476,11 +476,11 @@ update_flatpaks() {   # $1 = system|user, $2/$3 = names of the targets and commi
     read -r remote ref <<< "${targets[$i]}"
     full=$(flatpak remote-info --"$inst" --show-commit "$remote" "$ref" 2>/dev/null)
     if [[ -z "$full" ]]; then
-      echo "$ref: could not reach remote \"$remote\"; skipped."
+      echo "$ref: could not reach remote \"$remote\", skipped."
       status=1
       continue
     elif [[ "$full" != "${commits[$i]}"* ]]; then
-      echo "$ref: a newer build was published since it was checked; skipped (it starts waiting from the next run)."
+      echo "$ref: a newer build was published since it was checked. Skipped, it starts waiting from the next run."
       continue
     fi
     # A system app can only use a system runtime; a user app can use either.
@@ -497,7 +497,7 @@ update_flatpaks user   fp_user_targets   fp_user_commits
 # --- System packages: download now, install on the next restart ---------------
 if (( ${#rpm_ids[@]} )); then
   echo
-  echo "${B}System packages${R}: downloading now, to be installed on the next restart."
+  echo "${B}System packages${R}: downloading now, to be installed the next time you restart or shut down."
 
   # If interrupted before the update is fully scheduled, undo it: remove the half-checked list so the
   # desktop's shut down menu can't install it, and cancel a trigger that already went through.
@@ -524,8 +524,8 @@ if (( ${#rpm_ids[@]} )); then
     elif pk_trigger; then
       trap - INT TERM
       echo
-      echo "${G}Scheduled.${R} When you're done, restart or shut down from your desktop's menu and choose the option to install updates."
-      echo "${D}If you restart without that option, the updates may not be installed; this script will then offer them again.${R}"
+      echo "${G}Scheduled.${R} When you're done, restart or shut down and accept your desktop's offer to install updates."
+      echo "${D}If you don't, this script offers them again next time.${R}"
     else
       pk_clear_prepared
       status=1
