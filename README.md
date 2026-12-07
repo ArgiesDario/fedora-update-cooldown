@@ -96,6 +96,7 @@ It shows what's waiting and what's ready, previews the system changes and asks `
 | `-v` | List every waiting update, not just a count |
 | `-d 10` | Use a 10-day delay for this run (to keep it: `export DELAY_DAYS=10` in `~/.bashrc`) |
 | `-s` | Only record pending updates (what the timer runs) |
+| `-V` | Show the version |
 
 ## Good to know
 
@@ -116,7 +117,7 @@ It shows what's waiting and what's ready, previews the system changes and asks `
 
 ## Update or uninstall
 
-To update, run step 1 again. Your record is kept, so nothing loses its waiting time.
+To update, run step 1 again. `fedora-update-cooldown.sh -V` shows which version you have. Your record is kept, so nothing loses its waiting time.
 
 To uninstall:
 

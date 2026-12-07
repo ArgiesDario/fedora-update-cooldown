@@ -11,6 +11,7 @@
 #   fedora-update-cooldown.sh -d 10     use a 10-day delay instead of 7 (or set DELAY_DAYS=10)
 #   fedora-update-cooldown.sh -s        only record what is pending, then exit
 #   fedora-update-cooldown.sh -v        also list each update that is still waiting (default: a count per source)
+#   fedora-update-cooldown.sh -V        show the version
 #
 # State is kept in ~/.local/state/fedora-update-cooldown/
 
@@ -20,6 +21,9 @@
 
 # Treat unset variables and failures inside pipelines as errors.
 set -uo pipefail
+
+# Version of this script: the GitHub release tag without its "v" (tag v0.2.0 means 0.2.0). Bump it before each release.
+VERSION=0.2.0
 
 # Days an update must stay at the same version before it is offered (-d or the DELAY_DAYS variable override it).
 DELAY_DAYS="${DELAY_DAYS:-7}"
@@ -67,7 +71,7 @@ VERBOSE=0
 # Options and checks
 # ===========================================================================
 
-usage() { awk 'NR > 2 && /^#/ { sub(/^# ?/, ""); print; next } NR > 2 { exit }' "$0"; }
+usage() { awk 'NR > 2 && /^#/ { sub(/^# ?/, ""); print; next } NR > 2 { exit }' "$0"; echo; echo "Version $VERSION"; }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -75,6 +79,7 @@ while [[ $# -gt 0 ]]; do
     -s|--scan-only) SCAN_ONLY=1; shift ;;
     -v|--verbose)   VERBOSE=1; shift ;;
     -h|--help)      usage; exit 0 ;;
+    -V|--version)   echo "fedora-update-cooldown.sh $VERSION"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
   esac
 done
